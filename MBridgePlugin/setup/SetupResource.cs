@@ -1,0 +1,66 @@
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using UnityEngine;
+using UnityEngine.AddressableAssets;
+
+namespace MauriceBridge;
+
+public static class SetupResource
+{
+    public static GameObject FixShader(GameObject gameObject)
+    {
+        // Load material with "ULTRAKILL/Master" shader . . . and grab its shader
+        Shader Master = Addressables.LoadAssetAsync<Material>("Assets/Materials/Environment/Metal/Pattern 1/Metal Pattern 1 8.mat").WaitForCompletion().shader;
+        
+        foreach (SkinnedMeshRenderer dynamic in gameObject.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            foreach (Material mat in dynamic.materials)
+            {
+                if(mat.shader.name == "Hidden/InternalErrorShader")
+                {
+                    mat.shader = Addressables.LoadAssetAsync<Material>("Assets/Materials/Dev/FadeToWhite.mat").WaitForCompletion().shader;
+                }
+                else
+                {
+                    mat.shader = Master;
+                }
+            }
+        }
+
+        foreach (MeshRenderer still in gameObject.GetComponentsInChildren<MeshRenderer>())
+        {
+            foreach (Material mat in still.materials)
+            {
+                if(mat.shader.name == "Hidden/InternalErrorShader")
+                {
+                    mat.shader = Addressables.LoadAssetAsync<Material>("Assets/Materials/Dev/FadeToWhite.mat").WaitForCompletion().shader;
+                }
+                else
+                {
+                    mat.shader = Master;
+                }
+            }
+        }
+
+        foreach (ParticleSystem particle in gameObject.GetComponentsInChildren<ParticleSystem>())
+        {
+            foreach (Renderer still in particle.gameObject.GetComponentsInChildren<Renderer>())
+            {
+                foreach (Material mat in still.materials)
+                {
+                    if(mat.shader.name == "Hidden/InternalErrorShader")
+                    {
+                        mat.shader = Addressables.LoadAssetAsync<Material>("Assets/Materials/Dev/FadeToWhite.mat").WaitForCompletion().shader;
+                    }
+                    else
+                    {
+                        mat.shader = Master;
+                    }
+                }
+            }
+        }
+
+        return gameObject;
+    }
+}
